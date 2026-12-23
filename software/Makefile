@@ -172,7 +172,7 @@ RT_CFLAGS_platform_$(PLATFORM) := -ffunction-sections \
 # Link order: crt0 first (its .text.start is placed first anyway), then the
 # program, then the portable runtime, and the platform object last (VER-06).
 CRT0_OBJ     := $(OBJ)/runtime/crt0.o
-RUNTIME_OBJS := $(patsubst %,$(OBJ)/runtime/%.o,libc printf uart)
+RUNTIME_OBJS := $(patsubst %,$(OBJ)/runtime/%.o,libc printf uart mt)
 PLATFORM_OBJ := $(OBJ)/runtime/platform_$(PLATFORM).o
 
 # shared_dir <source>: the name of the directory of a shared source;

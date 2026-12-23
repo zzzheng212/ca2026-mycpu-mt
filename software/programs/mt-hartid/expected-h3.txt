@@ -1,0 +1,3 @@
+hart 0: mhartid 0
+hart 1: mhartid 1
+hart 2: mhartid 2

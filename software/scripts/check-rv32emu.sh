@@ -55,7 +55,7 @@ lineno=0
 while read -r name class first extra || [ -n "$name" ]; do
     lineno=$((lineno + 1))
     case $name in '' | \#*) continue ;; esac
-    if [ -n "$extra" ] || [[ ! $class =~ ^(user|mmio-in|vga|privileged)$ ]] ||
+    if [ -n "$extra" ] || [[ ! $class =~ ^(user|mmio-in|vga|privileged|multihart)$ ]] ||
         [[ ! $first =~ ^T[1-5]$ ]]; then
         failed "$manifest:$lineno: expected '<name> <class> T<1-5>'"
         continue

@@ -4,6 +4,9 @@
 #          mmio-in     needs device input (UART RX), so it is only built
 #          vga         needs the VGA framebuffer (T5)
 #          privileged  needs traps, CSRs other than the counters, or CLINT
+#          multihart   starts other harts (mt_start): built for every ARCH, run
+#                      only by the commands of its own, on a model with the
+#                      HARTS it needs
 # The benchmarks under benchmarks/ are listed here too, as VER-07 runs them.
 # scripts/check-rv32emu.sh rejects a malformed or duplicate line and a program
 # directory without one.
@@ -34,6 +37,7 @@ ecall      privileged T3
 irqtrap    privileged T3
 hazards    user     T4
 perf       privileged T3
+mt-hartid  multihart T4
 vgatest    vga      T5
 nyancat    vga      T5
 qrcode-vga vga      T5

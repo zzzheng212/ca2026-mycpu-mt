@@ -183,7 +183,7 @@ ran=0
 # Every program directory must have a MANIFEST class.
 for d in programs/*/ benchmarks/*/; do
     name=$(basename "$d")
-    if ! grep -Eq "^$name[[:space:]]+(user|mmio-in|vga|privileged)[[:space:]]+T[1-5]\$" "$manifest"; then
+    if ! grep -Eq "^$name[[:space:]]+(user|mmio-in|vga|privileged|multihart)[[:space:]]+T[1-5]\$" "$manifest"; then
         echo "FAIL $name: no valid class in $manifest"
         fail=1
     fi
