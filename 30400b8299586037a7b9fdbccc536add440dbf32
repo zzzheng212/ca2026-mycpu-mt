@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "unset",
+ "email": "",
+ "head": "30400b8299586037a7b9fdbccc536add440dbf32",
+ "base": "f4e54e71576e865fd7da03eb04ca1bd23113a7d0",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/PipelineConfig.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Top.scala"
+ ],
+ "change_sha256": "22567d3915ca3b572d75b1a20cf6c222f3151ad55b1801d0b06e67ecec7d9fa1",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/PipelineConfig.scala",
+   "line": 124,
+   "exercise": null,
+   "quote": "    scheduler: Schedule = Schedule.Fixed",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "So in pipelineconfig, scheduler is typed as Schedule with the default value Schedule. Fixed placed after harts, varient, divlantency, and mutant. Using the Schedule type instead of a raw string or int ensures only valid scheduler policies are accepted at compile time, and giving it the default schedule. Fixed keeps existing pipelineconfig call sites compatible wgile default were ommited, existing callers instantiating piplineConfig without scheduler will fail to compile."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 272,
+   "exercise": "4.7",
+   "quote": "  execute.io.kill     := trap || mret_commit",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Whem a division is in EX and trap or mret_commit is true.B, execute.io.kill becomes true.B to cancel the infight division in the divider. If this line is wrong, the stale diviosion keeps running after the flush and corrupts or stalls a later divide, failing precisetrapspec and cosimspec with wrong rdvalue or retire mismatch."
+  }
+ ],
+ "answered_at": "2026-12-31T23:01:31+0800"
+}
