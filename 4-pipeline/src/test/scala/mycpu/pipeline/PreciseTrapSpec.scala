@@ -20,6 +20,10 @@ class PreciseTrapSpec extends AnyFlatSpec with ChiselSim {
   for (variant <- T4.variants)
     s"The $variant pipeline" should "keep its traps precise, its CSR effects ordered and its divisions restartable" in {
       simulate(T4.top(variant)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         for ((what, check) <- checks) withClue(s"$what: ")(check(c))
       }
     }

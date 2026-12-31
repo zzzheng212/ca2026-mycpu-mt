@@ -29,8 +29,16 @@ class RiscvTestsSpec extends AnyFlatSpec with ChiselSim {
       mutant.foreach(m =>
         assume(PipelineConfig.applies(m, variant), s"the mutant $m does not apply to the $variant variant")
       )
-      val params = Map("variant" -> variant.name) ++ mutant.map("mutant" -> _)
+      val params = Map(
+        "variant"   -> variant.name,
+        "harts"     -> T4.mtHarts.toString,
+        "scheduler" -> T4.mtSched.name
+      ) ++ mutant.map("mutant" -> _)
       simulate(MutantEmit.top(params)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         val failures = RiscvTests.suites.flatMap { case (suite, tests) =>
           val failed = tests.flatMap { case (name, image) =>
             RiscvTests.run(c, image).map(why => s"$suite-$name: $why")

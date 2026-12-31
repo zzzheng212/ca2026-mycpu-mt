@@ -22,6 +22,10 @@ class HazardSpec extends AnyFlatSpec with ChiselSim {
   for (variant <- T4.variants) {
     s"The $variant pipeline" should "stall and flush exactly as derived, for every hazard sequence" in {
       simulate(T4.top(variant)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         for (s <- sequences) {
           val (image, symbols) = program(s)
           val run              = T4.timed(c, image)()

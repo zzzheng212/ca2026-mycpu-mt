@@ -48,6 +48,25 @@ $(error VARIANT must be one of: $(VARIANTS); not '$(VARIANT)')
 endif
 variant_name = $(shell printf '%s' $(call sq,$(1)) | tr A-Z a-z)
 
+# Hardware multithreading configuration.
+HART_COUNTS := 1 2 3
+HARTS       ?= 1
+ifneq ($(words $(HARTS))$(filter-out $(HART_COUNTS),$(HARTS)),1)
+$(error HARTS must be one of: $(HART_COUNTS); not '$(HARTS)')
+endif
+
+SCHEDULES := fixed div
+SCHED     ?= fixed
+ifneq ($(words $(SCHED))$(filter-out $(SCHEDULES),$(SCHED)),1)
+$(error SCHED must be one of: $(SCHEDULES); not '$(SCHED)')
+endif
+
+
+# Non-default multithreading settings in report and model names.
+mt_variant_suffix := $(if $(filter-out 1,$(HARTS)),+h$(HARTS))$(if $(filter-out fixed,$(SCHED)),+$(SCHED))
+mt_model_suffix   := $(if $(filter-out 1,$(HARTS)),-h$(HARTS))$(if $(filter-out fixed,$(SCHED)),-$(SCHED))
+
+
 # The student's configuration (EX-08): the defaults below come from student.json when it exists.
 include ../sim/student.mk
 
@@ -83,13 +102,13 @@ TASK_SOURCE_DIRS  := $(CURDIR)/src/main/scala/mycpu/pipeline \
                      $(abspath ../1-single-cycle/src/main/scala/mycpu/singlecycle)
 TASK_VARIANT      := $(VARIANT)$(if $(filter-out 34,$(DIV_LATENCY)),+div$(DIV_LATENCY))$(if \
                      $(filter-out 0,$(I_WAIT)),+i$(I_WAIT))$(if $(filter-out 0,$(D_WAIT)),+d$(D_WAIT))$(if \
-                     $(filter-out 1,$(TICK_DIVISOR)),+tick$(TICK_DIVISOR))
+                     $(filter-out 1,$(TICK_DIVISOR)),+tick$(TICK_DIVISOR))$(mt_variant_suffix)
 TASK_MODEL_SUFFIX := -$(call variant_name,$(VARIANT))$(if $(filter-out 34,$(DIV_LATENCY)),-div$(DIV_LATENCY))$(call \
                      wait_suffix,i,$(I_WAIT))$(call wait_suffix,d,$(D_WAIT))$(if \
-                     $(filter-out 1,$(TICK_DIVISOR)),-tick$(TICK_DIVISOR))
+                     $(filter-out 1,$(TICK_DIVISOR)),-tick$(TICK_DIVISOR))$(mt_model_suffix)
 TASK_MODELS       := $(foreach v,$(VARIANTS),t4-$(call variant_name,$(v)))
 TASK_EMIT_PARAMS  := variant=$(VARIANT) divLatency=$(DIV_LATENCY) tickDivisor=$(TICK_DIVISOR) iWait=$(I_WAIT) \
-                     dWait=$(D_WAIT)
+                     dWait=$(D_WAIT) harts=$(HARTS) scheduler=$(SCHED)
 # the mutants of the CSR file (T3's CsrMutants) and of the flush unit are test code: MutantEmit
 # takes every mutant
 TASK_EMIT_MAIN    := $(if $(MUTANT),pipeline/Test/runMain mycpu.pipeline.MutantEmit)
@@ -119,6 +138,10 @@ BENCH_OUT      = $(call bench_part,$(VARIANT)/$(ARCH))
 TASK_CLEAN     = $(BENCH_DIR)/t4-parts $(wildcard $(BUILD)/t4-*)
 
 include ../sim/task.mk
+
+# Pass the multithreading settings to the Scala specs.
+test test-riscv-tests cosim-random: export HARTS := $(HARTS)
+test test-riscv-tests cosim-random: export SCHED := $(SCHED)
 
 # The specs that run on one variant (RiscvTestsSpec with a mutant) take it from the environment.
 test-riscv-tests: export VARIANT := $(VARIANT)

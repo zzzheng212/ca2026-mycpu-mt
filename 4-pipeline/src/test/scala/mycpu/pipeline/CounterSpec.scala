@@ -22,6 +22,10 @@ class CounterSpec extends AnyFlatSpec with ChiselSim {
   for (variant <- T4.variants)
     s"The $variant pipeline" should "count exactly: minstret, the partition of the lost cycles, and the divider" in {
       simulate(T4.top(variant)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         withClue("two csrr minstret one apart, N + 1 around N instructions: ")(csrDistance(c))
         withClue("the partition: ")(check(T4.timed(c, program)().result, Map(), dividerBusy, s"$variant"))
         withClue("a division that ends while an older store waits: ")(heldDivision(c))
@@ -91,6 +95,10 @@ $stores
 
   "The Forward pipeline with wait states" should "charge the waits for memory to the I-side and D-side events" in {
     simulate(T4.top(Variant.Forward, iWait = WaitSpec.Fixed(2), dWait = WaitSpec.Fixed(3))) { c =>
+      info(
+        s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+          s"scheduler=${c.config.scheduler}"
+      )
       val result = T4.timed(c, program)().result
       // the store before the first division waits in MEM while the divider runs: a D-side wait
       // outranks the divider in the partition (T3-04)

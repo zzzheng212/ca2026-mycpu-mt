@@ -1,0 +1,8 @@
+ac022813f8df7c6e7d3843f00c365fde0412609c9cb65b8bc212e04f3e3a42a1  build/sw/mycpu/rv32i_zicsr/dhrystone.elf
+422e0170b6ddf69f7e82ca08d3614dbf532a242a9fbfc87730b45e59acb33797  build/sw/mycpu/rv32i_zicsr/duremark.elf
+7a7a7e31e9e821dff66e34d9cba74496e109f5dc15eea77d176c9c60e76199d9  build/sw/mycpu/rv32i_zicsr/qrcode.elf
+c7cabbfdd4406ee8e8e50b4328f19c9e7533512e67417de86a30d4a54ed59200  build/sw/mycpu/rv32im_zicsr/dhrystone.elf
+e96646e97285c2b527dd0861203a40a5afcfecd38b6b30801d139e5f5fd64dbf  build/sw/mycpu/rv32im_zicsr/duremark.elf
+e9841fe79e2e01af4284cb971055ab397937784155774723e11f29be0272ca51  build/sw/mycpu/rv32im_zicsr/qrcode.elf
+befff7d616a60184bb6eb88f9415e071381c4cdea1adea34e0217abd6dbed2d1  build/sw-qr-bitwise/sw/mycpu/rv32i_zicsr/qrcode.elf
+12bfde779ed658bf723406f04f7119b5cf97f6ffe552e435521fedc273798fb5  build/sw-qr-bitwise/sw/mycpu/rv32im_zicsr/qrcode.elf

@@ -11,3 +11,6 @@ expected.txt whitespace=-blank-at-eof,-trailing-space
 /5-soc/doc/bus-waves.png binary
 /handout/img/*.png binary
 /web/examples/**/uart.bin binary
+
+# Preserve the raw H1 regression log as a gzip archive.
+results/h1-aligned/regression.log.gz binary

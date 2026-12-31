@@ -20,7 +20,11 @@ class CoSimSpec extends AnyFlatSpec with ChiselSim {
 
   for (variant <- T4.variants) {
     s"The $variant pipeline" should "run the short C programs, with M and without, as the golden model does" in {
-      simulate(T4.top(variant)) { c =>
+      simulate(T4.topMt(variant)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         val results = T4.programs(c, "jit" +: T3.shortPrograms, 0 until 0, maxCycles = 800000) ++
           T4.programs(c, Seq("quicksort"), 0 until 0, arch = "rv32i_zicsr", maxCycles = 800000)
         for ((name, r) <- results) info(s"$name: ${r.records} records in ${r.cycles} cycles")
@@ -30,7 +34,11 @@ class CoSimSpec extends AnyFlatSpec with ChiselSim {
     }
 
     it should s"${CoSimSeeds.testName}: ${CoSimSpec.seeds.size} programs with M and CSR instructions, as the golden model does" in {
-      simulate(T4.top(variant)) { c =>
+      simulate(T4.topMt(variant)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         var (records, cycles, csrs, divisions) = (0L, 0L, 0L, 0L)
         for (seed <- CoSimSpec.seeds) {
           val result = CoSim2.check(c, T4.randomProgram(seed.toLong), T4.model)
