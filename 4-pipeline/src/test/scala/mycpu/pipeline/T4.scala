@@ -61,6 +61,13 @@ object T4 {
   /** The three variants, in the order of `Variant.all`. */
   val variants: Seq[Variant] = Variant.all
 
+  /** Default settings for multithreaded specs, taken from the environment. */
+  val mtHarts: Int      = sys.env.get("HARTS").map(_.toInt).getOrElse(1)
+  val mtSched: Schedule =
+    sys.env.get("SCHED").map(Schedule(_)).getOrElse(Schedule.Fixed)
+
+  require(mtHarts >= 1 && mtHarts <= 3, s"HARTS $mtHarts: 1 to 3")
+
   /** The system of `variant`, with wait states and a mutant if given. */
   def top(
       variant: Variant,
@@ -68,6 +75,25 @@ object T4 {
       dWait: WaitSpec = WaitSpec.none,
       mutant: Option[String] = None
   ): Top = new Top(config = PipelineConfig(variant, mutant = mutant), iWait = iWait, dWait = dWait)
+
+  /** The system with explicit hart and schedule settings, and optional wait states and a mutant. */
+  def topMt(
+      variant: Variant,
+      harts: Int = T4.mtHarts,
+      sched: Schedule = T4.mtSched,
+      iWait: WaitSpec = WaitSpec.none,
+      dWait: WaitSpec = WaitSpec.none,
+      mutant: Option[String] = None
+  ): Top = new Top(
+    config = PipelineConfig(
+      variant = variant,
+      mutant = mutant,
+      harts = harts,
+      scheduler = sched
+    ),
+    iWait = iWait,
+    dWait = dWait
+  )
 
   /** The golden model of every T4 system: T3's (the same ISA and devices). */
   val model: IssSample => Iss = T3.defaultModel

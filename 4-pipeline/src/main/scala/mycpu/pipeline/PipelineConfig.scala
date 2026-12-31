@@ -39,6 +39,28 @@ object Variant {
       .getOrElse(throw new IllegalArgumentException(s"unknown variant '$name' (${all.mkString(", ")})"))
 }
 
+/** How the pipeline schedules harts when `harts > 1`:
+  *   - `Fixed`: strict round-robin slot assignment (every hart gets every N-th cycle).
+  *   - `Div`: round-robin, with long-latency divisions offloaded to an out-of-pipeline divider
+  *     so the dividing hart is parked without blocking other harts.
+  */
+sealed abstract class Schedule(val name: String) {
+  override def toString: String = name
+}
+
+object Schedule {
+  case object Fixed extends Schedule("fixed")
+  case object Div   extends Schedule("div")
+
+  val all: Seq[Schedule] = Seq(Fixed, Div)
+
+  /** The schedule called `name` (case does not matter). */
+  def apply(name: String): Schedule =
+    all
+      .find(_.name.equalsIgnoreCase(name))
+      .getOrElse(throw new IllegalArgumentException(s"unknown schedule '$name' (${all.mkString(", ")})"))
+}
+
 /** Wait states on a memory port ([[WaitStates]]): the number of clock cycles from the cycle in which
   * a request is accepted to the cycle of its response.
   */
@@ -97,10 +119,13 @@ case class PipelineConfig(
     variant: Variant = Variant.Forward,
     divLatency: Int = Divider.DIV_LATENCY,
     fetchDepth: Int = 4,
-    mutant: Option[String] = None
+    mutant: Option[String] = None,
+    harts: Int = 1,
+    scheduler: Schedule = Schedule.Fixed
 ) {
   require(Divider.latencies.contains(divLatency), s"divider latency $divLatency")
   require(fetchDepth >= 1 && fetchDepth <= 16, s"fetch depth $fetchDepth: 1 to 16")
+  require(harts >= 1 && harts <= 3, s"harts $harts: 1 to 3")
   require(
     mutant.forall(PipelineConfig.mutants.contains),
     s"unknown mutant ${mutant.getOrElse("")}: it matches no SoC component either"

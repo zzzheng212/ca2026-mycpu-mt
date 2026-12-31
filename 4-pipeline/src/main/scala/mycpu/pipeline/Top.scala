@@ -139,7 +139,9 @@ object Emit {
       "iWait",
       "dWait",
       "mutant",
-      "obs"
+      "obs",
+      "harts",
+      "scheduler"
     )
 
   /** The output directory and the parameters of `args`, or None if they are not as `Emit` takes them. */
@@ -156,7 +158,9 @@ object Emit {
     params.get("variant").map(Variant(_)).getOrElse(Variant.Forward),
     params.get("divLatency").map(_.toInt).getOrElse(Divider.DIV_LATENCY),
     params.get("fetchDepth").map(_.toInt).getOrElse(PipelineConfig().fetchDepth),
-    params.get("mutant")
+    params.get("mutant"),
+    harts = params.get("harts").map(_.toInt).getOrElse(1),
+    scheduler = params.get("scheduler").map(Schedule(_)).getOrElse(Schedule.Fixed)
   )
 
   /** The system that `params` describes, with the CSR file of `csrFile` and the flush unit of
@@ -182,7 +186,8 @@ object Emit {
     System.err.println(
       "usage: Emit <output dir> [uartDivider=<n>] [ramBytes=<n>] [variant=<Stall|Forward|EarlyBranch>] " +
         "[divLatency=<34|66>] [fetchDepth=<n>] [tickDivisor=<n>] [iWait=<n|rand<max>:<seed>>] " +
-        "[dWait=<n|rand<max>:<seed>>] [mutant=<name>] [obs=<0|1>]"
+        "[dWait=<n|rand<max>:<seed>>] [mutant=<name>] [obs=<0|1>] " +
+        "[harts=<1|2|3>] [scheduler=<fixed|div>]"
     )
     sys.exit(2)
   }

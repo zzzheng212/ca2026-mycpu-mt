@@ -29,6 +29,10 @@ class MutantSpec extends AnyFlatSpec with ChiselSim {
   for ((mutant, variant) <- cases) {
     s"The $variant pipeline with mutant $mutant" should "fail a riscv-test" in {
       simulate(MutantEmit.top(Map("variant" -> variant.name, "mutant" -> mutant))) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         val tests  = RiscvTests.all.iterator
         var failed = Option.empty[String]
         while (failed.isEmpty && tests.hasNext) {

@@ -77,8 +77,8 @@ class HazardUnit(variant: Variant) extends RawModule {
   forward := io.id.valid && ((reads(io.ex) && io.ex.late) || (reads(io.mem) && io.mem.late && io.mem.waits))
 
   io.stall := (variant match {
-    case Variant.Stall   => io.id.valid && (reads(io.ex) || reads(io.mem))
-    case Variant.Forward => forward
+    case Variant.Stall       => io.id.valid && (reads(io.ex) || reads(io.mem))
+    case Variant.Forward     => forward
     case Variant.EarlyBranch =>
       forward || (io.id.valid && io.id.early && (reads(io.ex) || (reads(io.mem) && io.mem.late)))
   })

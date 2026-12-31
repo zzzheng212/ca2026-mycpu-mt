@@ -28,6 +28,10 @@ class LatencySpec extends AnyFlatSpec with ChiselSim {
     s"The $variant pipeline with I $iWait, D $dWait wait states, fetch depth ${config.fetchDepth}" should
       s"agree with the golden model across redirects with fetches in flight, a fence.i after a late store, on jit, the short C programs and $seeds random programs" in {
         simulate(new ProbeTop(config, iWait, dWait)) { c =>
+          info(
+            s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+              s"scheduler=${c.config.scheduler}"
+          )
           var seen                                    = Map.empty[String, Int].withDefaultValue(0)
           def note(what: String, when: Boolean): Unit = if (when) seen += what -> (seen(what) + 1)
           val run                                     = T4.timed(c, directed) {

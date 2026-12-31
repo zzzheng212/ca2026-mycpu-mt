@@ -268,8 +268,8 @@ class CPU(
   // that a trap removes from EX (its own interrupt, or an older instruction's exception) leaves
   // no division behind; it is fetched again and divides from the beginning. Mind which signals
   // `kill` may depend on (handout §T4.4).
-  execute.io.valid := ex.valid && !div_held && !(trap || mret_commit)
-  execute.io.kill  := trap || mret_commit
+  execute.io.valid    := ex.valid && !div_held && !(trap || mret_commit)
+  execute.io.kill     := trap || mret_commit
   execute.io.pc       := e.pc
   execute.io.decoded  := e.d
   execute.io.m        := e.m
@@ -403,10 +403,10 @@ class CPU(
   // the next instruction when it is empty or its instruction leaves in this cycle, also by a trap
   // (handout §T4.4).
   val wfi_wait = mm.sys.wfi && !wake
-  completes := mem.valid && !take_interrupt && memory.io.done && !wfi_wait
-  trap      := take_interrupt || (completes && exception.valid)
-  commit    := completes && !trap
-  mem_free  := !mem.valid || completes || trap
+  completes   := mem.valid && !take_interrupt && memory.io.done && !wfi_wait
+  trap        := take_interrupt || (completes && exception.valid)
+  commit      := completes && !trap
+  mem_free    := !mem.valid || completes || trap
   mret_commit := commit && mm.sys.mret
 
   csr.io.trap.interrupt := take_interrupt
@@ -479,7 +479,7 @@ class CPU(
   serializing   := sys.csr || sys.mret || sys.wfi || fencei
   serial_wait   := serializing && (ex.valid || mem.valid)
   behind_serial := (ex.valid && e.serializing) || (mem.valid && mm.serializing)
-  id_issue := head.valid && ex_free && !hazard.io.stall && !serial_wait && !behind_serial && !flush_id_ex
+  id_issue      := head.valid && ex_free && !hazard.io.stall && !serial_wait && !behind_serial && !flush_id_ex
   // a cycle that ID would lose to serialization anyway is not one lost to a data hazard
   id_bubble := Mux(
     !head.valid,
@@ -533,10 +533,13 @@ class CPU(
   id_redirect := id_taken || id_fencei
   val mem_target = Mux(trap, csr.io.trap.handler_pc, csr.io.mret.pc)
   fetch.io.redirect.valid := flush.io.flushIfId || id_redirect
-  fetch.io.redirect.bits  := MuxCase(id_target, Seq(
-    halt        -> mem_target,
-    ex_redirect -> ex_target
-  ))
+  fetch.io.redirect.bits  := MuxCase(
+    id_target,
+    Seq(
+      halt        -> mem_target,
+      ex_redirect -> ex_target
+    )
+  )
 
   // ======== the counters' view of the cycle (T3-04)
   val status = classifier.io.status

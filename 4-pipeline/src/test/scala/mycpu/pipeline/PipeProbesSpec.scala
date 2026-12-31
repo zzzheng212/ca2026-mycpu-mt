@@ -43,6 +43,10 @@ class PipeProbesSpec extends AnyFlatSpec with ChiselSim {
   for (variant <- T4.variants) {
     s"The pipe probes of the $variant pipeline" should "count HazardSpec's stalls and flushes on the hazards program" in {
       simulate(T4.top(variant)) { c =>
+        info(
+          s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+            s"scheduler=${c.config.scheduler}"
+        )
         val (seen, cycles) = runHazards(c)
         val what           = s"hazards on $variant"
         checkCommit(cycles, seen, what)
@@ -68,6 +72,10 @@ class PipeProbesSpec extends AnyFlatSpec with ChiselSim {
 
   "The pipe probes of the Forward pipeline with wait states" should "show MEM and EX waiting for the data port" in {
     simulate(T4.top(Variant.Forward, iWait = WaitSpec.Fixed(2), dWait = WaitSpec.Fixed(3))) { c =>
+      info(
+        s"Built variant=${c.config.variant}, harts=${c.config.harts}, " +
+          s"scheduler=${c.config.scheduler}"
+      )
       val (seen, cycles) = runHazards(c)
       val what           = "hazards with wait states"
       checkCommit(cycles, seen, what)
